@@ -1,0 +1,14 @@
+{
+  "Id": "com.iccce.calculator",
+  "Name": "计算器",
+  "Version": "1.0.0",
+  "Description": "在主界面工具栏组件库中提供计算器组件，支持四则运算、括号与实时结果预览",
+  "Author": "qyq007",
+  "EntranceAssembly": "ICCCalc.dll",
+  "ApiVersion": "1.0.0",
+  "MinHostVersion": "1.7.18",
+  "License": "MIT",
+  "Tags": ["工具", "计算器", "效率"],
+  "Permissions": ["Clipboard"],
+  "Dependencies": []
+}

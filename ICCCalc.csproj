@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- 目标框架必须与宿主一致：ICC-CE 1.7.x 运行在 .NET 6 + Windows 10 19041 -->
+    <TargetFramework>net6.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>10.0</LangVersion>
+    <AssemblyName>ICCCalc</AssemblyName>
+    <RootNamespace>ICCCalc</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>ICC-CE 计算器插件</Product>
+    <Company>ICC-CE Plugin</Company>
+    <!-- 依赖程序集（SDK / Controls / MS DI）由宿主提供，不复制到输出目录 -->
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- 交给 pack.ps1 手工组装 .icpx（包内只允许 3 个文件） -->
+    <CreateIcpx>false</CreateIcpx>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 宿主已内置这两个程序集：只引用，不参与运行时复制 -->
+    <PackageReference Include="InkCanvas.PluginSdk" Version="1.7.19.10-ge8801b64a6" ExcludeAssets="runtime" />
+    <PackageReference Include="InkCanvas.Controls" Version="1.7.19.10-ge8801b64a6" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- manifest.json 放到输出目录（SDK 的 .targets 也会做一次，这里显式声明更直观） -->
+    <None Update="manifest.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
