@@ -64,6 +64,38 @@ namespace ICCCalc.UI
                    && ReferenceEquals(_anchor, anchor);
         }
 
+        /// <summary>鼠标此刻是不是正压在小窗上（真实输入时比视觉树更可靠）。</summary>
+        public bool IsPointerOver
+        {
+            get
+            {
+                if (!_popup.IsOpen) return false;
+                var child = _popup.Child as UIElement;
+                return child != null && child.IsMouseOver;
+            }
+        }
+
+        /// <summary>
+        /// 这个元素是不是长在小窗里面。
+        /// 弹窗里的事件会顺着逻辑父链回流到面板，主面板「点别处收起」必须能认出「这是小窗自己的东西」，
+        /// 否则点小窗里的按键 / 嵌套文件夹时，小窗会先被收掉，看起来就是「点不开」。
+        /// </summary>
+        public bool Contains(DependencyObject source)
+        {
+            DependencyObject node = source;
+
+            while (node != null)
+            {
+                if (ReferenceEquals(node, _popup.Child)) return true;
+
+                node = node is Visual || node is System.Windows.Media.Media3D.Visual3D
+                    ? VisualTreeHelper.GetParent(node)
+                    : LogicalTreeHelper.GetParent(node);
+            }
+
+            return false;
+        }
+
         /// <summary>在 anchor 旁边打开 folder（并重置内部导航）。</summary>
         public void Open(LayoutNode folder, FrameworkElement anchor)
         {

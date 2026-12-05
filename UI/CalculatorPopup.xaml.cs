@@ -262,7 +262,16 @@ namespace ICCCalc.UI
         {
             if (_popover == null || !_popover.IsOpen) return;
 
-            if (IsPopoverFolderButton(e.OriginalSource as DependencyObject)) return;
+            DependencyObject source = e.OriginalSource as DependencyObject;
+
+            // 小窗自己身上的点击一律放行：那是小窗里的按键 / 嵌套文件夹 / 返回，
+            // 先收起会让这些操作全部落空（典型症状：小窗里的文件夹「点不开、显示不出来」）。
+            if (_popover.Contains(source)) return;
+
+            // 事件源认不出来（宿主有时会改写路由）时，只要鼠标压在小窗上也放行。
+            if (_popover.IsPointerOver) return;
+
+            if (IsPopoverFolderButton(source)) return;
 
             ClosePopover();
         }
