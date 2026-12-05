@@ -3,7 +3,7 @@ using System.Windows.Media;
 namespace ICCCalc.UI
 {
     /// <summary>
-    /// 计算器面板配色。跟随宿主深浅色主题切换，避免在白板/暗色界面里刺眼。
+    /// 计算器界面配色。跟随宿主深浅色主题切换，避免在白板/暗色界面里刺眼。
     /// </summary>
     public sealed class Palette
     {
@@ -37,7 +37,23 @@ namespace ICCCalc.UI
         public Brush EqualsForeground { get; set; }
         public Brush EqualsHover { get; set; }
 
+        /// <summary>文件夹键（点进去还有一层按键）</summary>
+        public Brush FolderBackground { get; set; }
+        public Brush FolderForeground { get; set; }
+        public Brush FolderHover { get; set; }
+        public Brush FolderBorder { get; set; }
+
         public Brush ChromeHover { get; set; }
+
+        /// <summary>设置界面里的分区底色</summary>
+        public Brush SectionBackground { get; set; }
+        public Brush SectionBorder { get; set; }
+
+        /// <summary>输入框（TextBox）</summary>
+        public Brush InputBackground { get; set; }
+        public Brush InputBorder { get; set; }
+
+        public Brush Accent { get; set; }
 
         /// <summary>按键悬停遮罩（半透明，叠在任意底色上都自然）</summary>
         public Brush HoverOverlay { get; set; }
@@ -84,7 +100,18 @@ namespace ICCCalc.UI
                 EqualsForeground = B("#FFFFFF"),
                 EqualsHover = B("#1554BA"),
 
+                FolderBackground = B("#FBF3E2"),
+                FolderForeground = B("#8A5A12"),
+                FolderHover = B("#F5E8CF"),
+                FolderBorder = B("#EBD9B5"),
+
                 ChromeHover = B("#EDEFF2"),
+
+                SectionBackground = B("#FAFBFC"),
+                SectionBorder = B("#E6E9ED"),
+                InputBackground = B("#FFFFFF"),
+                InputBorder = B("#D9DDE3"),
+                Accent = B("#1A62D6"),
 
                 HoverOverlay = B("#12000000"),
                 PressOverlay = B("#20000000")
@@ -123,7 +150,18 @@ namespace ICCCalc.UI
                 EqualsForeground = B("#FFFFFF"),
                 EqualsHover = B("#3B7BF0"),
 
+                FolderBackground = B("#3A3225"),
+                FolderForeground = B("#E8C07D"),
+                FolderHover = B("#463C2C"),
+                FolderBorder = B("#4E4433"),
+
                 ChromeHover = B("#33383F"),
+
+                SectionBackground = B("#1B1E22"),
+                SectionBorder = B("#34383F"),
+                InputBackground = B("#26292E"),
+                InputBorder = B("#3C4149"),
+                Accent = B("#5B95F0"),
 
                 HoverOverlay = B("#14FFFFFF"),
                 PressOverlay = B("#22FFFFFF")

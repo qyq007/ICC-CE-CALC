@@ -1,0 +1,504 @@
+<UserControl x:Class="ICCCalc.UI.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinWidth="700"
+             FontFamily="Microsoft YaHei UI, Segoe UI"
+             SnapsToDevicePixels="True"
+             UseLayoutRounding="True">
+
+    <UserControl.Resources>
+
+        <Style x:Key="SectionBorder" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SectionBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SectionBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="10,9" />
+        </Style>
+
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TitleFgBrush}" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource SubtleFgBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="MiniButton" TargetType="Button">
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource TitleFgBrush}" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Bd"
+                                    Background="Transparent"
+                                    BorderBrush="{DynamicResource SectionBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6" />
+                            <Border x:Name="Hover"
+                                    Background="{DynamicResource HoverOverlayBrush}"
+                                    CornerRadius="6"
+                                    Opacity="0" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 输入框：自己画模板，深色主题下不会变成白底 -->
+        <Style x:Key="Input" TargetType="TextBox">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="7,4" />
+            <Setter Property="Foreground" Value="{DynamicResource TitleFgBrush}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource TitleFgBrush}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource EqBgBrush}" />
+            <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 下拉项 -->
+        <Style x:Key="ComboItem" TargetType="ComboBoxItem">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TitleFgBrush}" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Grid>
+                            <Border x:Name="Bd" Background="Transparent" CornerRadius="5" />
+                            <Border x:Name="Hover"
+                                    Background="{DynamicResource HoverOverlayBrush}"
+                                    CornerRadius="5"
+                                    Opacity="0" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hover" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Hover" Property="Opacity" Value="1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 下拉框：同样自绘模板，保证深浅色主题都能看清 -->
+        <Style x:Key="Combo" TargetType="ComboBox">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Foreground" Value="{DynamicResource TitleFgBrush}" />
+            <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="ItemContainerStyle" Value="{StaticResource ComboItem}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="6"
+                                    SnapsToDevicePixels="True" />
+                            <ContentPresenter x:Name="ContentSite"
+                                              IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              Margin="9,0,26,0"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"
+                                              TextBlock.Foreground="{DynamicResource TitleFgBrush}" />
+                            <Path Data="M0,0 L7,0 L3.5,4.5 Z"
+                                  Fill="{DynamicResource SubtleFgBrush}"
+                                  IsHitTestVisible="False"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,9,0" />
+                            <!-- 必须放在兄弟节点的最后（z 序最上）：箭头区域也归它管，
+                                 否则点在箭头图标上会被 Path 吃掉，下拉框看起来「点不开」 -->
+                            <ToggleButton x:Name="DropDownToggle"
+                                          Focusable="False"
+                                          ClickMode="Press"
+                                          Background="Transparent"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="Transparent" />
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup"
+                                   Placement="Bottom"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}">
+                                <Border Background="{DynamicResource InputBgBrush}"
+                                        BorderBrush="{DynamicResource InputBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Margin="0,4,0,0"
+                                        MinWidth="{TemplateBinding ActualWidth}"
+                                        MaxHeight="260">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsPresenter Margin="3" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 复选框 -->
+        <Style x:Key="Check" TargetType="CheckBox">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource TitleFgBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Grid Width="15" Height="15" VerticalAlignment="Center">
+                                <Border x:Name="BoxOff"
+                                        CornerRadius="4"
+                                        BorderThickness="1"
+                                        BorderBrush="{DynamicResource InputBorderBrush}"
+                                        Background="{DynamicResource InputBgBrush}" />
+                                <Border x:Name="BoxOn"
+                                        CornerRadius="4"
+                                        BorderThickness="1"
+                                        BorderBrush="{DynamicResource EqBgBrush}"
+                                        Background="{DynamicResource EqBgBrush}"
+                                        Visibility="Collapsed" />
+                                <Path x:Name="Check"
+                                      Data="M3,7.6 L6,10.6 L12,4.4"
+                                      Stroke="{DynamicResource EqFgBrush}"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Visibility="Collapsed" />
+                            </Grid>
+                            <ContentPresenter Margin="7,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="BoxOff" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="BoxOn" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource SubtleFgBrush}" />
+            <Setter Property="Margin" Value="0,7,0,2" />
+        </Style>
+
+    </UserControl.Resources>
+
+    <Border Padding="14,14,6,10">
+        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Focusable="False">
+            <Grid Margin="0,0,10,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 标题 -->
+            <Grid Grid.Row="0" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="运算符号组件"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TitleFgBrush}" />
+                    <TextBlock Style="{StaticResource Hint}"
+                               Margin="0,4,0,0"
+                               Text="把常用运算做成按键，一个按键就是一个组件；用文件夹把组件收起来，文件夹里还能再放文件夹。改动会立即保存。" />
+                </StackPanel>
+                <Button Content="恢复默认布局"
+                        Style="{StaticResource MiniButton}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Click="OnResetLayoutClick"
+                        ToolTip="把键盘恢复成安装后的科学模式默认布局" />
+            </Grid>
+
+            <!-- 主体：组件树 / 组件库 / 属性 -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="290" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="286" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 组件树 -->
+                <Border Grid.Column="0" Style="{StaticResource SectionBorder}">
+                    <Grid Height="326">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="组件结构" Style="{StaticResource SectionTitle}" />
+
+                        <WrapPanel Grid.Row="1" Margin="0,0,0,6">
+                            <Button x:Name="AddFolderButton"
+                                    Content="＋ 文件夹"
+                                    Style="{StaticResource MiniButton}"
+                                    Click="OnAddFolderClick"
+                                    ToolTip="在当前选中的文件夹里新建一个子文件夹" />
+                            <Button x:Name="MoveUpButton"
+                                    Content="↑"
+                                    Style="{StaticResource MiniButton}"
+                                    Click="OnMoveUpClick"
+                                    ToolTip="上移" />
+                            <Button x:Name="MoveDownButton"
+                                    Content="↓"
+                                    Style="{StaticResource MiniButton}"
+                                    Click="OnMoveDownClick"
+                                    ToolTip="下移" />
+                            <Button x:Name="DeleteButton"
+                                    Content="删除"
+                                    Style="{StaticResource MiniButton}"
+                                    Click="OnDeleteClick"
+                                    ToolTip="删除选中的组件或文件夹" />
+                        </WrapPanel>
+
+                        <TreeView x:Name="TreeHost"
+                                  Grid.Row="2"
+                                  Background="Transparent"
+                                  BorderThickness="0"
+                                  FontSize="12"
+                                  Foreground="{DynamicResource TitleFgBrush}"
+                                  SelectedItemChanged="OnTreeSelectionChanged"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                  ScrollViewer.VerticalScrollBarVisibility="Auto" />
+
+                        <TextBlock x:Name="TreeSummary"
+                                   Grid.Row="3"
+                                   Style="{StaticResource Hint}"
+                                   Margin="0,6,0,0" />
+                    </Grid>
+                </Border>
+
+                <!-- 组件库 -->
+                <Border Grid.Column="2" Style="{StaticResource SectionBorder}">
+                    <Grid Height="326">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Text="组件库" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="点一下就把这个运算加进当前选中的文件夹；如果选中的是按键，会加在它后面。" />
+                        </StackPanel>
+
+                        <ScrollViewer Grid.Row="1" Margin="0,6,0,0" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="PaletteHost" />
+                        </ScrollViewer>
+
+                        <TextBlock Grid.Row="2"
+                                   Style="{StaticResource Hint}"
+                                   Margin="0,6,0,0"
+                                   Text="提示：双击组件树里的文件夹可以展开或收起。" />
+                    </Grid>
+                </Border>
+
+                <!-- 属性 -->
+                <Border Grid.Column="4" Style="{StaticResource SectionBorder}">
+                    <ScrollViewer Height="326" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="0,0,4,0">
+                            <TextBlock Text="选中项" Style="{StaticResource SectionTitle}" />
+                            <TextBlock x:Name="SelectionHint"
+                                       Style="{StaticResource Hint}"
+                                       Text="在左边选中一个按键或文件夹" />
+
+                            <TextBlock x:Name="LabelCaption" Text="显示文字" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="LabelBox" Style="{StaticResource Input}" TextChanged="OnLabelChanged" />
+
+                            <StackPanel x:Name="ActionPanel">
+                                <TextBlock Text="对应的运算" Style="{StaticResource FieldLabel}" />
+                                <ComboBox x:Name="ActionBox"
+                                          Style="{StaticResource Combo}"
+                                          SelectionChanged="OnActionChanged" />
+
+                                <TextBlock Text="占几列" Style="{StaticResource FieldLabel}" />
+                                <ComboBox x:Name="SpanBox"
+                                          Style="{StaticResource Combo}"
+                                          SelectionChanged="OnSpanChanged" />
+                            </StackPanel>
+
+                            <StackPanel x:Name="FolderPanel">
+                                <TextBlock Text="文件夹内每行几列" Style="{StaticResource FieldLabel}" />
+                                <ComboBox x:Name="ColumnsBox"
+                                          Style="{StaticResource Combo}"
+                                          SelectionChanged="OnColumnsChanged" />
+
+                                <StackPanel x:Name="OpenModePanel">
+                                    <TextBlock Text="打开方式" Style="{StaticResource FieldLabel}" />
+                                    <ComboBox x:Name="OpenModeBox"
+                                              Style="{StaticResource Combo}"
+                                              SelectionChanged="OnOpenModeChanged" />
+                                    <TextBlock Style="{StaticResource Hint}"
+                                               Margin="0,4,0,0"
+                                               Text="覆盖键盘：整块换成文件夹里的按键。&#10;左侧小窗：在旁边弹出小面板，主键盘一直留着，可以按完 sin 直接接着敲数字。" />
+                                </StackPanel>
+
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Margin="0,8,0,0"
+                                           Text="文件夹本身也可以放进别的文件夹，层数不限。" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- 预览 -->
+            <Border Grid.Row="2" Style="{StaticResource SectionBorder}" Margin="0,10,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="主键盘预览" Style="{StaticResource SectionTitle}" />
+                        <ContentControl x:Name="PreviewHost"
+                                        Width="304"
+                                        HorizontalAlignment="Left" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="1"
+                               Margin="16,24,0,0"
+                               Style="{StaticResource Hint}"
+                               VerticalAlignment="Top"
+                               Text="这就是计算器面板里的样子：点任意按键可以在左边的组件树里定位到它。&#10;&#10;文件夹键点进去还能再用一层按键；面板里也有「返回」可以退回上一层。&#10;&#10;面板里点右上角齿轮，或者从 设置 → 插件 → 计算器，都能回到这个页面。" />
+                </Grid>
+            </Border>
+
+            <!-- 全局设置 -->
+            <Border Grid.Row="3" Style="{StaticResource SectionBorder}" Margin="0,10,0,0">
+                <Grid>
+                    <WrapPanel VerticalAlignment="Center">
+                        <TextBlock Text="角单位"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource SubtleFgBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,6,0" />
+                        <ComboBox x:Name="AngleBox"
+                                  Width="104"
+                                  Style="{StaticResource Combo}"
+                                  SelectionChanged="OnAngleChanged"
+                                  Margin="0,0,16,0" />
+
+                        <TextBlock Text="小数位"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource SubtleFgBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,6,0" />
+                        <ComboBox x:Name="DecimalsBox"
+                                  Width="72"
+                                  Style="{StaticResource Combo}"
+                                  SelectionChanged="OnDecimalsChanged"
+                                  Margin="0,0,16,0" />
+
+                        <CheckBox x:Name="GroupBox"
+                                  Style="{StaticResource Check}"
+                                  Content="千分位"
+                                  FontSize="11.5"
+                                  Foreground="{DynamicResource TitleFgBrush}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,16,0"
+                                  Click="OnGroupDigitsClick" />
+
+                        <CheckBox x:Name="LivePreviewBox"
+                                  Style="{StaticResource Check}"
+                                  Content="实时预览结果"
+                                  FontSize="11.5"
+                                  Foreground="{DynamicResource TitleFgBrush}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,16,0"
+                                  Click="OnLivePreviewClick" />
+                    </WrapPanel>
+
+                    <TextBlock x:Name="StatusText"
+                               FontSize="10.5"
+                               Foreground="{DynamicResource SubtleFgBrush}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                </Grid>
+            </Border>
+            </Grid>
+        </ScrollViewer>
+    </Border>
+</UserControl>
